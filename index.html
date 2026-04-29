@@ -1,44 +1,133 @@
 <!DOCTYPE html>
-<html>
+<html lang="tr">
 <head>
     <meta charset="UTF-8">
-    <title>Basit Oda</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mesut Karan Uyku Takibi</title>
     <style>
-        body { font-family: sans-serif; text-align: center; background: #f0f2f5; }
-        #oda { border: 2px solid #333; width: 300px; margin: 20px auto; padding: 20px; background: white; border-radius: 15px; }
-        .oyuncu { background: #e1ffc7; margin: 5px; padding: 10px; border-radius: 5px; }
+        :root {
+            --primary: #00ff9d;
+            --accent: #ff3e3e;
+            --bg: #0a0a0a;
+            --card: #151515;
+            --text: #e0e0e0;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        .container {
+            width: 90%;
+            max-width: 400px;
+            text-align: center;
+        }
+        h1 {
+            color: var(--primary);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-size: 1.5rem;
+            margin-bottom: 30px;
+            text-shadow: 0 0 10px rgba(0, 255, 157, 0.3);
+        }
+        .card {
+            background: var(--card);
+            border: 1px solid #333;
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+        .label { font-size: 0.9rem; color: #888; margin-bottom: 10px; }
+        .time-display {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: var(--primary);
+            margin: 10px 0;
+            font-family: monospace;
+        }
+        .time-display.red { color: var(--accent); }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: 0.3s;
+        }
+        .btn-wake { background: var(--primary); color: #000; }
+        .btn-sleep { background: var(--accent); color: #fff; }
+        
+        .info-box {
+            font-size: 0.8rem;
+            color: #666;
+            margin-top: 15px;
+        }
     </style>
 </head>
 <body>
 
-    <h1>Sesli Oda Taslağı</h1>
-    
-    <div id="oda">
-        <h3>İçeridekiler</h3>
-        <div id="liste">
-            <p>Henüz kimse yok...</p>
+    <div class="container">
+        <h1>MESUT KARAN<br>UYKU TAKİBİ</h1>
+
+        <div class="card">
+            <div class="label">BEBEK UYANDIĞINDA BAS</div>
+            <button class="btn-wake" onclick="hesaplaUyku()">UYANDI</button>
+            <div class="info-box">Tahmini Bir Sonraki Uyku Vakti:</div>
+            <div id="uykuVakti" class="time-display">--:--</div>
+        </div>
+
+        <div class="card">
+            <div class="label">BEBEK UYUDUĞUNDA BAS</div>
+            <button class="btn-sleep" onclick="hesaplaUyanma()">UYUDU</button>
+            <div class="info-box">Tahmini Uyanma Vakti (90dk):</div>
+            <div id="uyanmaVakti" class="time-display red">--:--</div>
+        </div>
+
+        <div style="color: #444; font-size: 0.7rem;">
+            7 Aylık Bebek Düzeni | 2026
         </div>
     </div>
 
-    <input type="text" id="isimInput" placeholder="Adını yaz...">
-    <button onclick="katil()">Odaya Gir</button>
-
     <script>
-        function katil() {
-            let isim = document.getElementById('isimInput').value;
-            if(isim) {
-                let liste = document.getElementById('liste');
-                // Eğer ilk kişi giriyorsa "henüz kimse yok" yazısını sil
-                if(liste.innerHTML.includes("Henüz")) liste.innerHTML = "";
-                
-                // Yeni bir oyuncu kutusu oluştur
-                liste.innerHTML += <div class="oyuncu">🟢 ${isim}</div>;
-                document.getElementById('isimInput').value = ""; // Kutuyu temizle
-            } else {
-                alert("Lütfen bir isim yaz!");
+        function formatTime(date) {
+            return date.getHours().toString().padStart(2, '0') + ":" + 
+                   date.getMinutes().toString().padStart(2, '0');
+        }
+
+        function hesaplaUyku() {
+            let simdi = new Date();
+            simdi.setMinutes(simdi.getMinutes() + 165); // 2 saat 45 dk ekle
+            let sonuc = formatTime(simdi);
+            document.getElementById('uykuVakti').innerText = sonuc;
+            localStorage.setItem('mesut_uyku', sonuc);
+        }
+
+        function hesaplaUyanma() {
+            let simdi = new Date();
+            simdi.setMinutes(simdi.getMinutes() + 90); // 1.5 saat ekle
+            let sonuc = formatTime(simdi);
+            document.getElementById('uyanmaVakti').innerText = sonuc;
+            localStorage.setItem('mesut_uyanma', sonuc);
+        }
+
+        window.onload = function() {
+            if(localStorage.getItem('mesut_uyku')) {
+                document.getElementById('uykuVakti').innerText = localStorage.getItem('mesut_uyku');
+            }
+            if(localStorage.getItem('mesut_uyanma')) {
+                document.getElementById('uyanmaVakti').innerText = localStorage.getItem('mesut_uyanma');
             }
         }
     </script>
-
 </body>
 </html>
